@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+npm-debug.log*
+.env
+.env.*
+.claude/
+*.mp3
+claude_code_env.sh
