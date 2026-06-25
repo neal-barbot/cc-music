@@ -6,3 +6,6 @@ npm-debug.log*
 .claude/
 *.mp3
 claude_code_env.sh
+
+# Local planning/design notes for Superpowers workflows.
+docs/superpowers/
