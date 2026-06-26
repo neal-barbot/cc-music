@@ -2,6 +2,7 @@
 set -euo pipefail
 
 HOOK_SCRIPT="node $(cd "$(dirname "$0")/.." && pwd)/src/notify-hook.js"
+STATUSLINE_SCRIPT="node $(cd "$(dirname "$0")/.." && pwd)/scripts/statusline-cc.js"
 MODE="${1:-global}"
 PROJECT_DIR="${2:-}"
 
@@ -43,6 +44,7 @@ const path = require('path');
 
 const target = process.argv[1];
 const hookCmd = process.argv[2];
+const statuslineCmd = process.argv[3];
 
 let existing = {};
 if (fs.existsSync(target)) {
@@ -61,7 +63,7 @@ const hooks = {
   Notification:     [{ hooks: [{ type: 'command', command: hookCmd }] }],
 };
 
-const merged = { ...existing, hooks: { ...(existing.hooks || {}), ...hooks } };
+const merged = { ...existing, hooks: { ...(existing.hooks || {}), ...hooks }, statusLine: { command: statuslineCmd } };
 const output = JSON.stringify(merged, null, 2);
 
 console.log('');
@@ -69,7 +71,7 @@ console.log('Will write to: ' + target);
 console.log('');
 console.log(output);
 console.log('');
-" "$TARGET" "$HOOK_SCRIPT"
+" "$TARGET" "$HOOK_SCRIPT" "$STATUSLINE_SCRIPT"
 
 echo -n "Proceed? [y/N] "
 read -r CONFIRM
@@ -83,6 +85,7 @@ const fs = require('fs');
 
 const target = process.argv[1];
 const hookCmd = process.argv[2];
+const statuslineCmd = process.argv[3];
 
 let existing = {};
 if (fs.existsSync(target)) {
@@ -99,7 +102,7 @@ const hooks = {
   Notification:     [{ hooks: [{ type: 'command', command: hookCmd }] }],
 };
 
-const merged = { ...existing, hooks: { ...(existing.hooks || {}), ...hooks } };
+const merged = { ...existing, hooks: { ...(existing.hooks || {}), ...hooks }, statusLine: { command: statuslineCmd } };
 fs.writeFileSync(target, JSON.stringify(merged, null, 2) + '\n');
-console.log('Done. Hooks written to: ' + target);
-" "$TARGET" "$HOOK_SCRIPT"
+console.log('Done. Hooks + statusLine written to: ' + target);
+" "$TARGET" "$HOOK_SCRIPT" "$STATUSLINE_SCRIPT"

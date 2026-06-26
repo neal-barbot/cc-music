@@ -38,6 +38,8 @@ class OutputSessionController {
     this.debug = deps.debug || null;
 
     this.active = false;
+    this.currentTrack = null;
+    this.trackSwitchInFlight = false;
     this.currentRate = config.output.baseRate;
     this.currentVolume = 0;
     this.samples = [];
@@ -55,6 +57,7 @@ class OutputSessionController {
   getState() {
     return {
       active: this.active,
+      currentTrack: this.currentTrack,
       rate: this.currentRate,
       volume: this.currentVolume,
       smoothedThroughput: this.smoothedThroughput,
@@ -64,6 +67,37 @@ class OutputSessionController {
       studioState: this.studio.state,
       energy: this.studio.energy,
     };
+  }
+
+  async setTrack(track) {
+    if (!track || !track.path) return;
+    if (this.trackSwitchInFlight) return;
+
+    this.trackSwitchInFlight = true;
+    try {
+      const wasActive = this.active;
+      const cfg = this.#isStudioMode() ? this.config.studio : this.config.output;
+      const crossFadeMs = wasActive ? Math.round((cfg.fadeOutMs || 900) / 3) : 0;
+
+      if (wasActive) {
+        await this.music.stop(crossFadeMs);
+      }
+
+      await this.ensurePlayerReady();
+      await this.music.loadTrack(track.path);
+      this.currentTrack = track;
+
+      if (wasActive && this.active) {
+        const fadeInMs = Math.round((cfg.fadeInMs || 900) / 3);
+        await this.music.playLoop(fadeInMs);
+        await this.music.setPlaybackRate(this.currentRate, cfg.transitionMs || 0);
+        if (this.music.setVolume) {
+          await this.music.setVolume(this.currentVolume, cfg.transitionMs || 0);
+        }
+      }
+    } finally {
+      this.trackSwitchInFlight = false;
+    }
   }
 
   async handleEvent(event) {

@@ -11,7 +11,11 @@
     "daemon": "node src/daemon.js",
     "notify-hook": "node src/notify-hook.js",
     "test": "node --test tests/*.test.js",
-    "sim:codegen": "node scripts/simulate-codegen.js"
+    "seed": "node scripts/seed-library.js",
+    "library:add": "node scripts/add-track.js",
+    "sim:codegen": "node scripts/simulate-codegen.js",
+    "sim:jukebox": "CODEX_MUSIC_JUKEBOX_MIN_PLAY_MS=8000 SIM_ACTIVITY_DURATION_MS=35000 SIM_ACTIVITY_TICK_MS=600 node scripts/simulate-codegen.js",
+    "status:watch": "node scripts/status-watch.js"
   },
   "keywords": [
     "claude-code",

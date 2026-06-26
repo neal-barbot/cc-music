@@ -1,4 +1,5 @@
 const path = require("path");
+const os = require("os");
 
 function parseNumber(input, fallback) {
   if (input === undefined || input === null || input === "") {
@@ -81,6 +82,22 @@ function loadConfig(env = process.env, cwd = process.cwd()) {
       enabled: parseBoolean(env.CODEX_MUSIC_DEBUG, false),
       logPath: env.CODEX_MUSIC_DEBUG_LOG_PATH || "/tmp/code-music-debug.log",
     },
+    library: {
+      dir: env.CODEX_MUSIC_LIBRARY_DIR || path.join(os.homedir(), ".cc-music", "tracks"),
+    },
+    jukebox: {
+      minTrackPlayMs: parseNumber(env.CODEX_MUSIC_JUKEBOX_MIN_PLAY_MS, 300000),
+      langWeight: parseNumber(env.CODEX_MUSIC_JUKEBOX_LANG_WEIGHT, 0.5),
+      timeWeight: parseNumber(env.CODEX_MUSIC_JUKEBOX_TIME_WEIGHT, 0.3),
+      moodWeight: parseNumber(env.CODEX_MUSIC_JUKEBOX_MOOD_WEIGHT, 0.2),
+      maxRecentTracks: parseNumber(env.CODEX_MUSIC_JUKEBOX_MAX_RECENT, 3),
+      switchEnergyThreshold: parseNumber(env.CODEX_MUSIC_JUKEBOX_SWITCH_ENERGY, 0.35),
+    },
+    provider: {
+      name: env.CODEX_MUSIC_PROVIDER || "null",
+    },
+    mood: env.CODEX_MUSIC_MOOD || null,
+    statusFilePath: env.CODEX_MUSIC_STATUS_FILE || "/tmp/code-music-status.json",
   };
 }
 
